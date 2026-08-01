@@ -1,0 +1,41 @@
+#!/bin/sh
+# Portão local antes do push — substituto da proteção de branch, que exige
+# GitHub Pro em repositório privado (verificado em 01/08/2026: 403).
+#
+# Bloqueia push direto na branch padrão sem o verify passando. Branch de
+# feature passa livre: o CI cobre lá, e travar o dia a dia faria o time
+# desligar o hook — portão que atrapalha é portão que morre.
+#
+# Instalação: git config core.hooksPath .githooks
+# Emergência: git push --no-verify (deixa rastro no reflog; use conscientemente)
+
+BRANCH_PADRAO="master"
+atual=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$atual" != "$BRANCH_PADRAO" ]; then
+  exit 0
+fi
+
+echo "[pre-push] Push na branch $BRANCH_PADRAO — rodando verificação completa…"
+
+if ! npm run verify; then
+  echo ""
+  echo "[BLOQUEADO] O verify falhou. Corrija antes de publicar na $BRANCH_PADRAO."
+  echo "            Emergência real: git push --no-verify"
+  exit 1
+fi
+
+if ! node security/auditar.mjs; then
+  echo ""
+  echo "[BLOQUEADO] Auditoria de dependências reprovou."
+  exit 1
+fi
+
+if ! node security/varrer-segredos.mjs; then
+  echo ""
+  echo "[BLOQUEADO] Possível segredo em arquivo versionado."
+  exit 1
+fi
+
+echo "[pre-push] Tudo verde — publicando."
+exit 0

@@ -1,0 +1,7 @@
+{
+  "name": "CI Pardal Evo Tech (qualidade + segurança)",
+  "description": "Typecheck, testes, build, auditoria de dependências com exceções datadas e varredura de segredos versionados. Requer os scripts de seguranca/ copiados para security/ do projeto.",
+  "iconName": "octicon shield-check",
+  "categories": ["Continuous integration", "Security"],
+  "filePatterns": ["package.json$"]
+}

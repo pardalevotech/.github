@@ -1,0 +1,71 @@
+# Portão de qualidade e segurança — padrão Pardal Evo Tech.
+#
+# Copie para .github/workflows/ci.yml do projeto e leve junto os scripts de
+# `seguranca/` deste repositório para `security/` do projeto.
+#
+# Existe porque a lição do `npm audit` tardio se repetiu TRÊS vezes na casa
+# (SD.CTM 10/06/2026, DUG OPS 22/07, DUG Manifesto 01/08): lição registrada não
+# impede reincidência — portão automático impede. E portão que vive no CI de um
+# repositório só não é herdado por projeto novo; por isso ele mora aqui.
+#
+# Node 24 (npm 11): o npm 10 ainda usa o endpoint de auditoria em desativação
+# e devolve resultado falso.
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Tipos, testes e build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      # `npm ci` monta a árvore ESTRITAMENTE do lockfile — é o que expõe
+      # defeito de grafo que `npm install` incremental esconde.
+      - run: npm ci
+
+      - name: Verificação de tipos
+        run: npm run typecheck
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  seguranca:
+    name: Auditoria e segredos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Auditoria de dependências
+        run: node security/auditar.mjs
+
+      - name: Varredura de segredos versionados
+        run: node security/varrer-segredos.mjs
