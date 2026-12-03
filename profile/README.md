@@ -34,5 +34,6 @@ de trabalho e onde consultar cada tipo de dúvida.
 
 ---
 
-**Sem acesso ainda?** Peça o convite para a organização no GitHub e para o
-workspace do Notion — o passo 2 exige os dois para funcionar por completo.
+**Sem acesso ainda?** Peça o convite para a organização no GitHub e acesso às
+pastas do Google Drive do seu projeto — o passo 2 exige os dois para funcionar
+por completo.
